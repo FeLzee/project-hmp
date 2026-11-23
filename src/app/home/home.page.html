@@ -9,27 +9,53 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <div
+    *ngIf="loadingProduk || loadingTransaksi"
+    class="ion-text-center ion-padding">
 
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat data Dashboard...</p>
+  </div>
+
+  <ion-item *ngIf="errorProduk">
+    <ion-label color="danger">
+      {{ errorProduk }}
+    </ion-label>
+  </ion-item>
+
+  <ion-item *ngIf="errorTransaksi">
+    <ion-label color="danger">
+      {{ errorTransaksi }}
+    </ion-label>
+  </ion-item>
   <ion-list>
+
     <ion-item>
       <ion-label>
-        Jumlah Produk : {{ jumlahProdukDashboard() }}
+        Jumlah Produk :
+        {{ errorProduk ? '-' : jumlahProdukDashboard() }}
       </ion-label>
     </ion-item>
 
     <ion-item>
       <ion-label>
-        Total Transaksi Hari Ini : {{ jumlahTransaksiDashboard() }}
+        Total Transaksi Hari Ini :
+        {{ errorTransaksi ? '-' : jumlahTransaksiDashboard() }}
       </ion-label>
     </ion-item>
 
     <ion-item>
       <ion-label>
-        Produk Terlaris : {{ produkTerlarisDashboard() }}
+        Produk Terlaris :
+        {{ produkTerlarisDashboard() }}
       </ion-label>
     </ion-item>
-
   </ion-list>
-  <ion-button expand="block" (click)="refresh()">Refresh</ion-button>
 
+  <ion-button
+    expand="block"
+    (click)="refresh()"
+    [disabled]="loadingProduk || loadingTransaksi">
+    Refresh
+  </ion-button>
 </ion-content>

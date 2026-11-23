@@ -7,21 +7,70 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="ion-padding" *ngIf="transaksiDetail">
-  <p><b>Waktu Transaksi:</b> {{ transaksiDetail.tanggal | date:'medium' }}</p>
+<ion-content class="ion-padding">
 
-  <ion-list>
-    <ion-list-header>Daftar Item yang Dibeli:</ion-list-header>
-    <ion-item *ngFor="let prod of transaksiDetail.items">
-      <ion-label>
-        <h3>{{ prod.nama }}</h3>
-        <p>Kategori: {{ prod.kategori }}</p>
-        <p>Harga: Rp {{ prod.hargaJual | number }}</p>
-      </ion-label>
-    </ion-item>
-  </ion-list>
-
-  <div class="ion-padding">
-    <h3><b>Total Pembayaran: Rp {{ transaksiDetail.total | number }}</b></h3>
+  <!--Loading saat ambil data API-->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat detail transaksi...</p>
   </div>
+
+  <!--API gagal-->
+  <ion-item *ngIf="errorMessage">
+    <ion-label color="danger">
+      {{ errorMessage }}
+    </ion-label>
+  </ion-item>
+
+  <!--Nested JSON transaksi-->
+  <ng-container *ngIf="!loading && transaksiDetail as trx">
+
+    <ion-list>
+      <ion-list-header>
+        <ion-label>
+          <h2>Transaksi #{{ trx.id }}</h2>
+        </ion-label>
+      </ion-list-header>
+
+      <ion-item>
+        <ion-label>
+          <p>Waktu Transaksi:</p>
+          <h3>{{ trx.tanggal | date:'medium' }}</h3>
+        </ion-label>
+      </ion-item>
+
+      <!--Objek nested pelanggan-->
+      <ion-item>
+        <ion-label>
+          <p>Nama Pelanggan:</p>
+          <h3>{{ trx.pelanggan.nama }}</h3>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <!--Array nested items-->
+    <ion-list>
+      <ion-list-header>
+        <ion-label>Daftar Item yang Dibeli:</ion-label>
+      </ion-list-header>
+
+      <ion-item *ngFor="let prod of trx.items">
+        <ion-label>
+          <h3>{{ prod.nama }}</h3>
+          <p>Kategori: {{ prod.kategori }}</p>
+          <p>Harga: Rp {{ prod.hargaJual | number }}</p>
+          <p>Jumlah: {{ prod.jumlah }}</p>
+          <p>Subtotal: Rp {{ prod.subtotal | number }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <div class="ion-padding">
+      <h3>
+        <b>Total Pembayaran: Rp {{ trx.total | number }}</b>
+      </h3>
+    </div>
+
+  </ng-container>
+
 </ion-content>

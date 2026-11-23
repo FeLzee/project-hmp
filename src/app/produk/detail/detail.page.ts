@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Produk } from '../../services/produk';
 import { Keranjang } from '../../services/keranjang';
@@ -15,18 +15,41 @@ export class DetailPage implements OnInit {
   id = 0;
   produk: any = null;
 
+  loading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     private route: ActivatedRoute,
     private produkService: Produk,
     private keranjangService: Keranjang,
-    private animationCtrl: AnimationController
+    private animationCtrl: AnimationController,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = Number(params['id']);
-      this.produk = this.produkService.cariById(this.id);
+      this.loadProductDetail();
+    });
+  }
+
+  loadProductDetail() {
+    this.loading = true;
+    this.errorMessage = '';
+    this.produk = null;
+
+    this.produkService.getProductDetail(this.id).subscribe({
+      next: (data: any) => {
+        this.produk = data;
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Gagal mengambil detail produk:', error);
+        this.errorMessage = 'Gagal mengambil detail produk dari server.';
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
     });
   }
 
@@ -43,11 +66,12 @@ export class DetailPage implements OnInit {
       .duration(500)
       .fromTo('opacity', '0', '1')
       .fromTo('transform', 'translateY(20px)', 'translateY(0)');
+
     animation.play();
   }
 
   tambahKeranjang() {
-    if (!this.keranjangService.tambahKeranjang(this.produk)) {
+    if (!this.produk || !this.keranjangService.tambahKeranjang(this.produk)) {
       alert('Stok tidak cukup!');
     }
   }

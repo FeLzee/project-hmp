@@ -14,8 +14,28 @@
     </ion-toolbar>
   </ion-header>
 
-  <ion-list id="infoProduk"*ngIf="produk">
-    <ion-img class="gambarProduk" [src]="produk.gambar || 'assets/default.png'"></ion-img>
+  <!--loading indicator-->
+  <ion-item *ngIf="loading">
+    <ion-spinner name="crescent"></ion-spinner>
+    <ion-label class="ion-padding-start">
+      Memuat detail produk...
+    </ion-label>
+  </ion-item>
+
+  <!--Error msg-->
+  <ion-item *ngIf="errorMessage">
+    <ion-label color="danger">
+      {{ errorMessage }}
+    </ion-label>
+  </ion-item>
+
+  <!--detail produk-->
+  <ion-list id="infoProduk" *ngIf="produk">
+    <ion-img
+      class="gambarProduk"
+      [src]="produk.gambar || 'assets/default.png'">
+    </ion-img>
+
     <ion-item>
       <ion-label>
         <h1>{{ produk.nama }}</h1>
@@ -27,7 +47,13 @@
     </ion-item>
   </ion-list>
 
-  <ion-button *ngIf="produk" expand="block" [disabled]="produk.stok == 0" (click)="tambahKeranjang()">
+  <!--keranjang-->
+  <ion-button
+    *ngIf="produk"
+    expand="block"
+    [disabled]="produk.stok == 0"
+    (click)="tambahKeranjang()">
     Tambah ke Keranjang
   </ion-button>
+
 </ion-content>

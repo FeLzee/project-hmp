@@ -8,21 +8,48 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <ion-list *ngIf="transaksiService.transactions.length > 0">
+
+  <!-- Loading API -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat riwayat transaksi...</p>
+  </div>
+
+  <!-- Error API -->
+  <ion-item *ngIf="errorMessage">
+    <ion-label color="danger">
+      {{ errorMessage }}
+    </ion-label>
+  </ion-item>
+
+  <!-- Daftar transaksi dari API -->
+  <ion-list *ngIf="!loading && !errorMessage && daftarTransaksi.length > 0">
     <ion-list-header>Daftar Riwayat</ion-list-header>
-    <!-- Setiap transaksi bisa diklik untuk membuka halaman detail berdasarkan index-nya -->
-    <ion-item *ngFor="let trx of transaksiService.transactions; let i = index" (click)="tampilkanDetail(i)" button>
+
+    <ion-item
+      *ngFor="let trx of daftarTransaksi"
+      (click)="tampilkanDetail(trx.id)"
+      button>
+
       <ion-label>
-        <h3>Transaksi #{{ i + 1 }}</h3>
+        <h3>Transaksi #{{ trx.id }}</h3>
         <p>Tanggal: {{ trx.tanggal | date:'medium' }}</p>
         <p><b>Total: Rp {{ trx.total | number }}</b></p>
       </ion-label>
+
     </ion-item>
   </ion-list>
 
-  <div *ngIf="transaksiService.transactions.length === 0" class="ion-text-center ion-padding">
+  <!-- Jika data kosong -->
+  <div
+    *ngIf="!loading && !errorMessage && daftarTransaksi.length === 0"
+    class="ion-text-center ion-padding">
     <p>Belum ada riwayat transaksi yang tercatat.</p>
   </div>
 
-  <ion-button expand="block" (click)="refresh()">Refresh</ion-button>
+  <!-- Tombol refresh tetap dipertahankan -->
+  <ion-button expand="block" (click)="refresh()" [disabled]="loading">
+    Refresh
+  </ion-button>
+
 </ion-content>

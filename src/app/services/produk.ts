@@ -1,7 +1,10 @@
-import { Service } from '@angular/core';
+import { Service, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Service()
 export class Produk {
+    private readonly http = inject(HttpClient);
     products = [
         {
             id: 1,
@@ -94,6 +97,19 @@ export class Produk {
             gambar: 'https://image.astronauts.cloud/product-images/2026/7/UltraMilkFullCreamSu_e9418401-4eeb-49e3-9792-8e4b0df68843_900x900.jpg'
         }
     ];
+
+    getProducts(): Observable<any> {
+        return this.http.get(
+            'https://ubaya.fun/hybrid/160423201/products.php'
+        );
+    }
+
+    getProductDetail(id: number): Observable<any> {
+        return this.http.get(
+            'https://ubaya.fun/hybrid/160423201/product_detail.php?id=' + id
+        );
+    }
+
     jumlahProduk() {
         return this.products.length;
     }
@@ -141,3 +157,4 @@ export class Produk {
         }
     }
 }
+

@@ -1,6 +1,7 @@
-import { Component, OnInit} from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaksi } from '../services/transaksi';
 import { Router } from '@angular/router';
+import { TransaksiRingkasan } from '../models/transaksi.model';
 
 @Component({
   selector: 'app-transaksi',
@@ -9,15 +10,25 @@ import { Router } from '@angular/router';
   standalone: false
 })
 export class TransaksiPage implements OnInit {
-  daftarTransaksi: any[] = [];
+
+  daftarTransaksi: TransaksiRingkasan[] = [];
   selectedTransaksi: any = null;
+
+  loading: boolean = false;
+  errorMessage: string = '';
 
   constructor(
     public transaksiService: Transaksi,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
+    this.loadData();
+  }
+
+  ionViewWillEnter() {
+    this.loadData();
   }
 
   refresh() {
@@ -25,11 +36,26 @@ export class TransaksiPage implements OnInit {
   }
 
   loadData() {
-    this.daftarTransaksi = this.transaksiService.transactions;
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.transaksiService.getTransactions().subscribe({
+      next: (data: TransaksiRingkasan[]) => {
+        this.daftarTransaksi = data;
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Gagal mengambil transaksi:', error);
+        this.errorMessage = 'Gagal mengambil riwayat transaksi dari server.';
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
+    });
   }
 
-  tampilkanDetail(index: number) {
-    this.router.navigate(['/transaksi/detail', index]);
+  tampilkanDetail(id: number) {
+    this.router.navigate(['/transaksi/detail', id]);
   }
 
   tutupDetail() {

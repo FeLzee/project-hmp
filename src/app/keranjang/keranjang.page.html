@@ -28,9 +28,22 @@
     <p>Keranjang kamu masih kosong.</p>
   </div>
 
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Menyimpan transaksi ke server...</p>
+  </div>
+
+  <ion-item *ngIf="errorMessage">
+    <ion-label color="danger">
+      {{ errorMessage }}
+    </ion-label>
+  </ion-item>
+
   <div *ngIf="itemsKeranjang.length > 0" class="ion-padding">
     <h3><b>Total Belanja: Rp {{ hitungTotal() | number }}</b></h3>
-    <ion-button expand="block" color="success" (click)="konfirmasiTransaksi()">
+    <p class="ion-text-wrap">Total akhir transaksi mengikuti harga produk terbaru yang tersimpan di server.</p>
+    <ion-button expand="block" color="success" (click)="konfirmasiTransaksi()"
+      [disabled]="loading || itemsKeranjang.length === 0">
       Konfirmasi Transaksi
     </ion-button>
   </div>

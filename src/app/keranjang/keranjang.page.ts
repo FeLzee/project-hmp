@@ -59,7 +59,6 @@ export class KeranjangPage implements OnInit {
   }
 
   konfirmasiTransaksi() {
-
     if (this.loading) {
       return;
     }
@@ -74,12 +73,10 @@ export class KeranjangPage implements OnInit {
 
     this.transaksiService.saveTransaction(this.itemsKeranjang)
       .subscribe({
-
         next: (response: any) => {
-
           if (response.result === 'success') {
 
-            this.keranjangService.items = [];
+            this.keranjangService.kosongkan();
             this.itemsKeranjang = [];
 
             this.loading = false;
@@ -88,24 +85,18 @@ export class KeranjangPage implements OnInit {
             alert('Transaksi berhasil disimpan ke database!');
             this.router.navigate(['/transaksi']);
 
-          } else {
-
+          }
+          else {
             this.loading = false;
-            this.errorMessage =
-              response.message || 'Transaksi gagal disimpan.';
-
+            this.errorMessage = response.message || 'Transaksi gagal disimpan.';
             this.cdr.markForCheck();
           }
         },
 
         error: (error) => {
-
           console.error('Gagal menyimpan transaksi:', error);
-
           this.loading = false;
-          this.errorMessage =
-            'Gagal menyimpan transaksi. Periksa koneksi dan coba lagi.';
-
+          this.errorMessage = 'Gagal menyimpan transaksi. Periksa koneksi dan coba lagi.';
           this.cdr.markForCheck();
         }
       });

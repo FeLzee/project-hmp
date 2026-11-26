@@ -14,6 +14,17 @@
     </ion-toolbar>
   </ion-header>
 
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat / menyimpan produk...</p>
+  </div>
+
+  <ion-item *ngIf="errorMessage">
+    <ion-label color="danger">
+      {{ errorMessage }}
+    </ion-label>
+  </ion-item>
+
   <form [formGroup]="formProduk" (ngSubmit)="simpan()">
     <ion-list>
       <ion-item>
@@ -62,7 +73,9 @@
       </ion-item>
 
       <ion-item>
-        <ion-button type="submit">Simpan</ion-button>
+        <ion-button type="submit" [disabled]="loading">
+          Simpan
+        </ion-button>
       </ion-item>
     </ion-list>
   </form>

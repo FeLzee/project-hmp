@@ -22,6 +22,17 @@
     </ion-input>
   </ion-item>
 
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat / memproses produk...</p>
+  </div>
+
+  <ion-item *ngIf="errorMessage">
+    <ion-label color="danger">
+      {{ errorMessage }}
+    </ion-label>
+  </ion-item>
+
   <ion-list>
     <ion-item *ngFor="let product of cariProduk();">
       <ion-thumbnail slot="start">
@@ -37,9 +48,13 @@
       <ion-button routerLink="/produk/form/{{product.id}}">
         Edit
       </ion-button>
+
+      <ion-button color="danger" size="small" (click)="hapusProduk(product.id)" [disabled]="loading">
+        Hapus
+      </ion-button>
     </ion-item>
   </ion-list>
-  <ion-button expand="block" (click)="refresh()">
+  <ion-button expand="block" (click)="refresh()" [disabled]="loading">
     Refresh
   </ion-button>
 </ion-content>

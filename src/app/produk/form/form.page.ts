@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Produk } from '../../services/produk';
@@ -12,6 +12,8 @@ import { Produk } from '../../services/produk';
 export class FormPage implements OnInit {
 
   id = -1; //klo 0,1,2 dst buat ngedit produk yg udh ada sesuai index masing-masing
+  loading = false;
+  errorMessage = '';
 
   // INI REACTIVE FORM
   formProduk = new FormGroup({
@@ -23,35 +25,57 @@ export class FormPage implements OnInit {
     gambar: new FormControl('')
   });
 
-  constructor(private route: ActivatedRoute, private produkService: Produk, private router: Router) { }
+  constructor(private route: ActivatedRoute, private produkService: Produk,
+    private router: Router, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       if (params['id'] != undefined) {
         this.id = Number(params['id']);
-
-        let produk = this.produkService.cariById(this.id);
-        if (produk) {
-          this.formProduk.patchValue({ //patchValue: buat mskin data produk yg dah ada ke dlm
-            nama: produk.nama,         //Reactive Form buat ditampilin sbgi data Edit.
-            kategori: produk.kategori,
-            hargaBeli: produk.hargaBeli,
-            hargaJual: produk.hargaJual,
-            stok: produk.stok,
-            gambar: produk.gambar
-          });
-        }
+        this.loadProductForEdit();
       }
     });
   }
 
+  loadProductForEdit() {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.produkService.getProductDetail(this.id).subscribe({
+      next: (produk: any) => {
+        const p = produk?.product || produk;
+
+        this.formProduk.patchValue({
+          nama: p.nama,
+          kategori: p.kategori,
+          hargaBeli: p.hargaBeli,
+          hargaJual: p.hargaJual,
+          stok: p.stok,
+          gambar: p.gambar
+        });
+
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+
+      error: (err) => {
+        console.error('Gagal memuat data edit produk', err);
+        this.errorMessage = 'Gagal memuat data produk untuk diedit. Periksa koneksi.';
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+
   simpan() {
-    this.formProduk.markAllAsTouched(); //ini buat pengecekan klo user ga ngisi lgsg submit
+    this.formProduk.markAllAsTouched();
+
     if (this.formProduk.invalid) {
       return;
     }
 
-    let data = {
+    const data = {
       nama: this.formProduk.value.nama,
       kategori: this.formProduk.value.kategori,
       hargaBeli: this.formProduk.value.hargaBeli,
@@ -60,15 +84,37 @@ export class FormPage implements OnInit {
       gambar: this.formProduk.value.gambar
     };
 
+    this.loading = true;
+    this.errorMessage = '';
+
+    let request: any;
+
     if (this.id == -1) {
-      this.produkService.tambahProduk(data);
+      request = this.produkService.tambahProduk(data);
     }
     else {
-      this.produkService.editProduk(this.id, data);
+      request = this.produkService.editProduk(this.id, data);
     }
 
-    this.router.navigate(['/produk']);
+    request.subscribe({
+      next: (response: any) => {
+        if (response?.result === 'success') {
+          alert(this.id === -1 ? 'Produk berhasil ditambahkan.' : 'Produk berhasil diperbarui.');
+          this.router.navigate(['/produk']);
+        }
+        else {
+          this.errorMessage = response?.message || 'Server tidak berhasil menyimpan produk.';
+          this.loading = false;
+          this.cdr.markForCheck();
+        }
+      },
+
+      error: (err: any) => {
+        console.error('Gagal menyimpan produk', err);
+        this.errorMessage = 'Gagal menyimpan produk ke server. Periksa koneksi dan coba lagi.';
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
+    });
   }
-
-
 }

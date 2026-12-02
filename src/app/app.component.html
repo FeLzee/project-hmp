@@ -46,10 +46,16 @@
           </ion-item>
         </ion-menu-toggle>
 
+        <ion-menu-toggle>
+          <ion-item routerLink="/cabang">
+            <ion-icon name="location" slot="start"></ion-icon>
+            <ion-label>Cabang</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
         <ion-item>
           <ion-icon name="moon" slot="start"></ion-icon>
-          <ion-toggle [checked]="theme.isDark"
-                      (ionChange)="theme.set($event.detail.checked)">
+          <ion-toggle [checked]="theme.isDark" (ionChange)="theme.set($event.detail.checked)">
             Mode Gelap
           </ion-toggle>
         </ion-item>

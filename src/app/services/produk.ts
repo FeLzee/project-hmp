@@ -73,4 +73,20 @@ export class Produk {
       { headers }
     );
   }
+
+  uploadImage(nama: string, base64: string): Observable<any> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded'
+    });
+
+    const body = new URLSearchParams();
+    body.set('name', nama);
+    body.set('base64', base64);
+
+    return this.http.post(
+      'https://ubaya.fun/hybrid/160423201/upload_image.php',
+      body.toString(),
+      { headers }
+    );
+  }
 }

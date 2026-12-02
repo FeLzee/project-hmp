@@ -68,8 +68,33 @@
         Stok tidak boleh negatif.
       </ion-text>
 
+      <!-- bisa pilih sumber gambar mau URL atau kamera -->
       <ion-item>
-        <ion-input type="url" label="Gambar" labelPlacement="floating" formControlName="gambar"></ion-input>
+        <ion-radio-group [(ngModel)]="imageType" [ngModelOptions]="{ standalone: true }" (ionChange)="onImageTypeChange()">
+          <ion-radio value="URL" justify="start" labelPlacement="end">URL</ion-radio>
+          <ion-radio value="Camera" justify="start" labelPlacement="end" class="ion-margin-start">Camera</ion-radio>
+        </ion-radio-group>
+      </ion-item>
+
+      <ion-item *ngIf="imageType === 'URL'">
+        <ion-input
+          type="url"
+          label="Gambar"
+          labelPlacement="floating"
+          formControlName="gambar"
+          (ionInput)="previewFoto = formProduk.value.gambar || ''">
+        </ion-input>
+      </ion-item>
+
+      <ion-item *ngIf="imageType === 'Camera'" lines="none">
+        <ion-button type="button" (click)="captureImage()" [disabled]="loading">
+          <ion-icon name="camera" slot="start"></ion-icon>
+          Capture Image
+        </ion-button>
+      </ion-item>
+
+      <ion-item *ngIf="previewFoto" lines="none">
+        <ion-img [src]="previewFoto"></ion-img>
       </ion-item>
 
       <ion-item>

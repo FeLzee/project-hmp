@@ -1,0 +1,58 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Cabang</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Cabang</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat peta cabang...</p>
+  </div>
+
+  <ion-item *ngIf="errorMessage" lines="none">
+    <ion-label color="danger" class="ion-text-wrap">
+      {{ errorMessage }}
+    </ion-label>
+  </ion-item>
+
+  <div id="map"></div>
+
+  <ion-card *ngIf="selectedCabang">
+    <ion-card-header>
+      <ion-card-subtitle>Detail Cabang</ion-card-subtitle>
+      <ion-card-title>{{ selectedCabang.nama }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p><strong>Alamat:</strong> {{ selectedCabang.alamat }}</p>
+      <p><strong>Jam Operasional:</strong> {{ selectedCabang.jamOperasional }}</p>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-list>
+    <ion-list-header>
+      <ion-label>Daftar Cabang Toko Makmur Jaya</ion-label>
+    </ion-list-header>
+    <ion-item
+      button
+      *ngFor="let item of cabangList"
+      (click)="pilihCabang(item, true)"
+      [color]="selectedCabang?.id === item.id ? 'light' : undefined">
+      <ion-icon name="storefront" slot="start"></ion-icon>
+      <ion-label class="ion-text-wrap">
+        <h3>{{ item.nama }}</h3>
+        <p>{{ item.alamat }}</p>
+        <p><small>{{ item.jamOperasional }}</small></p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

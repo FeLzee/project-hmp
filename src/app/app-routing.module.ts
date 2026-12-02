@@ -43,7 +43,11 @@ const routes: Routes = [
   {
     path: 'keranjang',
     loadChildren: () => import('./keranjang/keranjang.module').then( m => m.KeranjangPageModule)
+  },  {
+    path: 'cabang',
+    loadChildren: () => import('./cabang/cabang.module').then( m => m.CabangPageModule)
   },
+
 ];
 
 @NgModule({

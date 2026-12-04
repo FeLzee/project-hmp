@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { forkJoin, interval } from 'rxjs';
+import { Dexieservice } from '../services/dexieservice';
 
 import { Produk } from '../services/produk';
 import { Transaksi } from '../services/transaksi';
@@ -26,14 +27,26 @@ export class HomePage implements OnInit {
   errorProduk: string = '';
   errorTransaksi: string = '';
 
+  offlineMode = false;
+
   constructor(
     private produkservice: Produk,
     private transaksiservice: Transaksi,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dex: Dexieservice
   ) { }
 
   ngOnInit() {
     this.refresh();
+    this.startTimer();
+  }
+
+  startTimer() {
+    interval(5000).subscribe(() => {
+      if (this.offlineMode && !this.loadingProduk && !this.loadingTransaksi) {
+        this.refresh();
+      }
+    });
   }
 
   ionViewWillEnter() {
@@ -52,14 +65,24 @@ export class HomePage implements OnInit {
     this.produkservice.getProducts().subscribe({
       next: (data: any) => {
         this.totalProduk = data.length;
+        this.offlineMode = false;
         this.loadingProduk = false;
         this.cdr.markForCheck();
       },
       error: (error) => {
         console.error('Gagal mengambil produk:', error);
-        this.errorProduk = 'Gagal mengambil data produk.';
-        this.loadingProduk = false;
-        this.cdr.markForCheck();
+
+        this.dex.getAllProduk().then(cache => {
+          this.totalProduk = cache.length;
+          this.offlineMode = true;
+
+          if (cache.length === 0) {
+            this.errorProduk = 'Gagal mengambil data produk.';
+          }
+
+          this.loadingProduk = false;
+          this.cdr.markForCheck();
+        });
       }
     });
   }

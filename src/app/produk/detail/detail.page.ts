@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Produk } from '../../services/produk';
 import { Keranjang } from '../../services/keranjang';
 import { AnimationController } from '@ionic/angular';
+import { Dexieservice } from '../../services/dexieservice';
 
 @Component({
   selector: 'app-detail',
@@ -23,7 +24,8 @@ export class DetailPage implements OnInit {
     private produkService: Produk,
     private keranjangService: Keranjang,
     private animationCtrl: AnimationController,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dex: Dexieservice
   ) { }
 
   ngOnInit() {
@@ -46,9 +48,18 @@ export class DetailPage implements OnInit {
       },
       error: (error) => {
         console.error('Gagal mengambil detail produk:', error);
-        this.errorMessage = 'Gagal mengambil detail produk dari server.';
-        this.loading = false;
-        this.cdr.markForCheck();
+
+        this.dex.getProduk(this.id).then(cache => {
+          if (cache) {
+            this.produk = cache;
+          }
+          else {
+            this.errorMessage = 'Gagal mengambil detail produk dari server.';
+          }
+
+          this.loading = false;
+          this.cdr.markForCheck();
+        });
       }
     });
   }

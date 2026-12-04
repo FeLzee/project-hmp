@@ -1,5 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef} from '@angular/core';
 import { Produk } from '../services/produk';
+import { interval } from 'rxjs';
+import { Dexieservice } from '../services/dexieservice';
 
 @Component({
   selector: 'app-produk',
@@ -16,10 +18,24 @@ export class ProdukPage implements OnInit {
   loading = false;
   errorMessage = '';
 
-  constructor(private produkservice: Produk, private cdr: ChangeDetectorRef) { }
+  offlineMode = false;
+
+  constructor(private produkservice: Produk, private cdr: ChangeDetectorRef, private dex: Dexieservice) { }
 
   ngOnInit() {
+    this.startTimer();
+  }
+
+  ionViewWillEnter() {
     this.loadProducts();
+  }
+
+  startTimer() {
+    interval(5000).subscribe(() => {
+      if (this.offlineMode && !this.loading) {
+        this.loadProducts();
+      }
+    });
   }
 
   refresh() {
@@ -30,19 +46,33 @@ export class ProdukPage implements OnInit {
   loadProducts() {
     this.loading = true;
     this.errorMessage = '';
+    this.cdr.markForCheck();
 
     this.produkservice.getProducts().subscribe({
       next: (data: any) => {
         this.products = Array.isArray(data) ? data : (data.products || []);
+        this.offlineMode = false;
         this.loading = false;
         this.cdr.markForCheck();
+
+        this.dex.simpanProduk(this.products).catch(error => {
+          console.error('Gagal menyimpan cache', error);
+        });
       },
 
       error: (err) => {
         console.error('Gagal memuat produk', err);
-        this.errorMessage = 'Gagal memuat produk dari server. Periksa koneksi lalu coba Refresh.';
-        this.loading = false;
-        this.cdr.markForCheck();
+        this.dex.getAllProduk().then(cache => {
+          this.products = cache;
+          this.offlineMode = true;
+
+          if (cache.length === 0) {
+            this.errorMessage = 'Gagal memuat produk dari server. Periksa koneksi lalu coba Refresh.';
+          }
+
+          this.loading = false;
+          this.cdr.markForCheck();
+        });
       }
     });
   }
